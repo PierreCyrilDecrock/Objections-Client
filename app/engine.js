@@ -1,18 +1,20 @@
 /* Moteur du jeu : aucune dépendance au navigateur. rnd = fonction aléatoire entre 0 et 1. */
 const ENGINE = (() => {
   const D = typeof DATA !== "undefined" ? DATA : require("./data.js");
-  const MAX = 8;
+  const MAX = 10;
   const LEVELS = {
-    ouvert:  { t: "Ouvert",  trust: 45, up: 1,    down: 0.8, d: "Il t'écoute. Son caractère est affiché." },
-    reserve: { t: "Réservé", trust: 35, up: 1,    down: 1,   d: "Tu dois gagner sa confiance." },
-    coriace: { t: "Coriace", trust: 28, up: 0.95, down: 1.3, d: "Caractère caché, peu de droit à l'erreur." }
+    ouvert:  { t: "Ouvert",  trust: 45, up: 1,    down: 0.8, event: 0.25, d: "Il t'écoute. Son caractère est affiché, peu d'imprévus." },
+    reserve: { t: "Réservé", trust: 35, up: 1,    down: 1,   event: 0.5, d: "Tu dois gagner sa confiance. Une partie sur deux réserve un imprévu." },
+    coriace: { t: "Coriace", trust: 28, up: 0.95, down: 1.3, event: 0.75, d: "Caractère caché, imprévus fréquents, peu de droit à l'erreur." }
   };
   const WIN = 60, HALF = 44;
   const pick = (a, r) => a[Math.floor(r() * a.length)];
   const shuffle = (a, r) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const O = g => D.objections.find(o => o.id === g.o);
   const R = g => O(g).r[g.r];
-  const gen = (s, g) => s.replace(/\(e\)/g, g.f ? "e" : "");
+  /* Objection en cours : la deuxième, une fois qu'elle est arrivée, tant qu'elle n'est pas levée */
+  const now = g => { const [o, i] = g.two && g.phase === "raison" ? g.two : [g.o, g.r], ob = D.objections.find(x => x.id === o); return [ob, ob.r[i]]; };
+  const gen = (s, g) => s.replace(/\(e\)/g, g.f ? "e" : "").replace(/\(Il\)/g, g.f ? "Elle" : "Il").replace(/\(il\)/g, g.f ? "elle" : "il");
   const join = (...a) => a.filter(Boolean).join(" ");
 
   /* Petite phrase d'introduction, jamais deux fois la même dans une partie */
@@ -43,7 +45,13 @@ const ENGINE = (() => {
     const precise = opt.precise !== undefined ? opt.precise : r() < (weak === "repondre" ? 0.8 : weak === "creuser" || weak === "confiance" ? 0 : 0.3);
     const f = r() < 0.5 ? 1 : 0, a = re.a || [32, 68];
     const L = LEVELS[opt.level] || LEVELS.ouvert;
+    /* Imprévu : une deuxième objection, ou un client qui se referme après son premier indice */
+    const events = [];
+    if (weak !== "rassurer") events.push("second");
+    if (!precise && c !== "presse") events.push("repli");
+    const event = opt.event !== undefined ? opt.event : events.length && r() < L.event ? pick(events, r) : null;
     const g = {
+      event, two: null, retry: false,
       o, r: i, c, f, level: LEVELS[opt.level] ? opt.level : "ouvert", precise,
       name: pick(D.people[f ? "f" : "m"], r), age: a[0] + Math.floor(r() * (a[1] - a[0] + 1)), look: Math.floor(r() * 1e6),
       what: re.b || (ob.side === "v" ? pick(["vend un appartement", "vend une maison"], r) : pick(["visite un appartement", "visite une maison"], r)),
@@ -61,13 +69,20 @@ const ENGINE = (() => {
     const c = g.c, P = g.phase, soft = c === "analytique" || c === "mefiant";
     const bad = { ceder: { t: -7, p: 0, k: "ced" }, pression: { t: -14, p: -1, k: "pre" } }[x];
     if (bad) return bad;
-    if (P === "vague" || P === "indice") {
-      if (x === "creuser") return P === "vague" && c === "mefiant" && !g.warm ? { t: -4, p: 0, k: "evasif", sk: ["confiance", 0] }
-        : P === "vague" ? { t: 8, p: 0, k: "digok", ok: 1, to: "indice", sk: ["creuser", 1] } : { t: 9, p: 0, k: "dig2ok", ok: 1, to: "raison", sk: ["creuser", 1] };
+    if (P === "repli") {
+      if (x === "accueillir") return { t: 9, p: 0, k: "accueilok", ok: 1, to: "raison", sk: ["confiance", 1] };
+      if (x === "creuser") return { t: -10, p: -1, k: "insiste", sk: ["confiance", 0] };
+    }
+    if (x === "accueillir") return { t: -4, p: 0, k: "accueiltot", sk: ["creuser", 0] };
+    if (P === "vague" || P === "indice" || P === "repli") {
+      if (x === "creuser") return P === "indice" ? { t: 9, p: 0, k: "dig2ok", ok: 1, to: "raison", sk: ["creuser", 1] }
+        : c === "mefiant" && !g.warm ? { t: -10, p: -1, k: "evasif", sk: ["confiance", 0] }
+        : c === "presse" ? { t: 17, p: 0, k: "digvite", ok: 1, to: "raison", sk: ["creuser", 1] }
+        : { t: 8, p: 0, k: "digok", ok: 1, to: g.event === "repli" ? "repli" : "indice", sk: ["creuser", 1] };
       if (x === "reformuler") {
         if (P === "vague" && c === "mefiant" && !g.warm) return { t: 9, p: 0, k: "refok", ok: 1, sk: ["confiance", 1] };
         if (g.warm) return { t: -3, p: -1, k: "refbis" };
-        return c === "presse" ? { t: 0, p: -1, k: "refvite" } : { t: 4, p: 0, k: "refok", ok: 1 };
+        return c === "presse" ? { t: -8, p: -1, k: "refvite" } : { t: 3, p: 0, k: "refok", ok: 1 };
       }
       if (x === "fermee") return { t: -4, p: -1, k: "fermee", sk: ["creuser", 0] };
       if (x === "rassurer") return c === "mefiant" && !g.warm ? { t: 2, p: 0, k: "rasconf" } : { t: -3, p: 0, k: "creux", sk: ["creuser", 0] };
@@ -76,18 +91,20 @@ const ENGINE = (() => {
       return { t: -8, p: -1, k: "argtot", sk: ["creuser", 0] };
     }
     if (P === "raison") {
-      if (x === "reformuler") return g.reform ? { t: -3, p: -1, k: "refbis" } : c === "presse" ? { t: 1, p: -1, k: "refvite" } : { t: c === "bavard" ? 9 : 6, p: 0, k: "refraison", ok: 1 };
-      if (x === "argumenter") return soft ? { t: 5, p: 0, k: "moyen", w: "moyenPreuve", to: "fin", sk: ["viser", 0] }
-        : c === "bavard" && !g.reform ? { t: 6, p: 0, k: "moyen", w: "moyenRef", to: "fin", sk: ["viser", 0] } : { t: 14, p: 0, k: "bon", ok: 1, to: "fin", sk: ["viser", 1] };
-      if (x === "prouver") return soft ? { t: 14, p: 0, k: "bon", ok: 1, to: "fin", sk: ["viser", 1] } : { t: 6, p: 0, k: "moyen", w: "moyenArg", to: "fin", sk: ["viser", 0] };
+      /* La bonne forme fait avancer. La mauvaise coûte cher et laisse l'objection entière. */
+      const good = { t: g.retry || g.two ? 6 : 12, p: 0, k: "bon", ok: 1, to: "fin", sk: ["viser", 1] };
+      const miss = w => ({ t: -14, p: -1, k: w === "moyenRef" ? "perdu" : "moyen", w, retry: 1, sk: ["viser", 0] });
+      if (x === "reformuler") return g.reform ? { t: -3, p: -1, k: "refbis" } : c === "presse" ? { t: -8, p: -1, k: "refvite" } : { t: c === "bavard" ? 7 : 3, p: 0, k: "refraison", ok: 1 };
+      if (x === "argumenter") return soft ? miss("moyenPreuve") : c === "bavard" && !g.reform ? miss("moyenRef") : good;
+      if (x === "prouver") return soft ? good : miss("moyenArg");
       if (x === "hors") return { t: -7, p: 0, k: "hors", sk: ["repondre", 0] };
       if (x === "creuser") return { t: -6, p: -1, k: "over", sk: ["repondre", 0] };
       if (x === "conclure") return { t: -9, p: -1, k: "contot", sk: ["conclure", 0] };
       return { t: -4, p: 0, k: "creux", sk: ["repondre", 0] };
     }
     if (P === "doute") {
-      if (x === "rassurer") return c === "analytique" ? { t: 5, p: 0, k: "rasok", w: "rastiede", ok: 1, to: "signal", sk: ["rassurer", 1] } : { t: 10, p: 0, k: "rasok", ok: 1, to: "signal", sk: ["rassurer", 1] };
-      if (x === "prouver") return c === "presse" || c === "bavard" ? { t: 6, p: 0, k: "rasok", ok: 1, to: "signal", sk: ["rassurer", 1] } : { t: 10, p: 0, k: "rasok", ok: 1, to: "signal", sk: ["rassurer", 1] };
+      if (x === "rassurer" || x === "prouver") return soft === (x === "prouver") ? { t: 8, p: 0, k: "rasok", ok: 1, to: "signal", sk: ["rassurer", 1] }
+        : { t: -10, p: -1, k: "moyen", w: soft ? "rastiede" : "raslong", sk: ["rassurer", 0] };
       if (x === "creuser") return g.asked ? { t: -4, p: -1, k: "over", w: "reste" } : { t: 1, p: 0, k: "reste" };
       if (x === "conclure") return { t: -7, p: 0, k: "contot", w: "contotdoute", sk: ["rassurer", 0] };
       return { t: -6, p: 0, k: "survend", sk: ["rassurer", 0] };
@@ -101,14 +118,15 @@ const ENGINE = (() => {
   /* Valeur de chaque réponse affichée, pour savoir laquelle était la meilleure */
   function value(g) {
     return g.opts.map(y => { const j = judge(g, y.x);
-      return j.t + 4 * j.p + (j.to ? 4 : 0) - (j.slip ? 4 : 0) + (y.x === "reformuler" && g.phase === "raison" && g.c === "bavard" && !g.reform ? 6 : 0); });
+      return j.t + 4 * j.p + (j.to ? 4 : 0) - (j.slip ? 4 : 0); });
   }
 
   function options(g, r) {
-    const o = O(g), re = R(g), P = g.phase, s = o.side, pl = D.pool, out = [];
-    const free = a => { const l = a.filter(x => !g.used.includes(Array.isArray(x) ? x[0] : x)); return l.length ? pick(l, r) : null; };
+    const [o, re] = now(g), P = g.phase, s = o.side, pl = D.pool, out = [];
+    const free = a => { const l = a.filter(x => !g.used.includes(gen(Array.isArray(x) ? x[0] : x, g))); return l.length ? pick(l, r) : null; };
+    const fresh = (x, t) => { if (!g.used.includes(gen(t, g))) add(x, t); };
     const add = (x, t) => { if (t && !out.some(y => y.t === t)) out.push({ x, t, re: null }); };
-    const addCed = own => { const c = own && !g.used.includes(o.ced[0]) ? o.ced : free(pl.ced[s]); if (c) out.push({ x: "ceder", t: c[0], re: c[1] }); };
+    const addCed = own => { const c = own && !g.used.includes(gen(o.ced[0], g)) ? o.ced : free(pl.ced[s]); if (c) out.push({ x: "ceder", t: c[0], re: c[1] }); };
     const fill = keys => { for (const k of keys) { if (out.length >= 4) break;
       if (k === "ceder") addCed(P === "vague");
       else if (k === "pression") add(k, P === "vague" ? free([o.pre]) || free(pl.pre[s]) : free(pl.pre[s]) || free([o.pre]));
@@ -128,18 +146,23 @@ const ENGINE = (() => {
     } else if (P === "indice") {
       add("creuser", re.q);
       if (!g.warm && r() < 0.6) add("reformuler", free(pl.ref1));
-      if (r() < 0.75) add("fermee", free(pl.ferme[s]));
+      if (r() < 0.4) add("accueillir", free(pl.accueil));
+      if (r() < 0.6) add("fermee", free(pl.ferme[s]));
+      fill(shuffle(["argumenter", "rassurer", "prouver", "conclure", "ceder", "pression"], r));
+    } else if (P === "repli") {
+      add("accueillir", free(pl.accueil));
+      fresh("creuser", re.q);
       fill(shuffle(["argumenter", "rassurer", "prouver", "conclure", "ceder", "pression"], r));
     } else if (P === "raison") {
       if (!g.reform) add("reformuler", re.ref);
       const soft = g.c === "analytique" || g.c === "mefiant";
       add(soft ? "prouver" : "argumenter", soft ? re.pro : re.arg);
-      if (g.reform || r() < 0.55) add(soft ? "argumenter" : "prouver", soft ? re.arg : re.pro);
+      fresh(soft ? "argumenter" : "prouver", soft ? re.arg : re.pro);
       fill(shuffle(["over", "over", "hors", "conclure", "rassurer", "ceder", "pression"], r));
     } else if (P === "doute") {
       const d = pl.doute[s][g.doubt];
-      if (g.c === "analytique" || g.c === "mefiant") { add("prouver", d.pro); if (r() < 0.4) add("rassurer", d.ras); }
-      else { add("rassurer", d.ras); if (r() < 0.4) add("prouver", d.pro); }
+      if (g.c === "analytique" || g.c === "mefiant") { add("prouver", d.pro); fresh("rassurer", d.ras); }
+      else { add("rassurer", d.ras); fresh("prouver", d.pro); }
       fill(shuffle(["conclure", "conclure", "survend", "reste", "ceder", "pression"], r));
     } else {
       add("conclure", o.fin);
@@ -163,16 +186,23 @@ const ENGINE = (() => {
     g.log.push({ say: g.say, x: ch.x === "hors" ? "argumenter" : ch.x, t: ch.t, d: g.trust - before, k: j.w || (j.k === "moyen" ? "moyenArg" : j.k), ok: !!j.ok, phase: g.phase,
       best: best.t, bx: best.x, gap: scores[bi] - scores[idx], sk: j.sk || null });
     let say = "";
-    if (["digok", "dig2ok", "fin"].includes(j.k)) say = ""; else if (j.k === "ced") say = ch.re; else say = line(j.k);
+    if (["digok", "dig2ok", "digvite", "accueilok", "fin"].includes(j.k)) say = ""; else if (j.k === "ced") say = ch.re; else say = line(j.k);
     if (ch.x === "reformuler") { if (g.phase === "raison") g.reform = true; else g.warm = true; }
     if (g.phase === "doute" && ch.x === "creuser") g.asked = true;
     if (j.slip) g.slip++;
+    if (j.retry) g.retry = true;
 
     if (j.to === "close") return finish(g, g.trust >= WIN ? "win" : g.trust >= HALF ? "half" : "lose", r);
     if (g.trust <= 5 || g.pat < 0) return finish(g, "parti", r, say);
     if (j.to === "indice") { g.phase = "indice"; say = join(intro(g, r), re.h); }
+    else if (j.to === "repli") { g.phase = "repli"; say = join(intro(g, r), re.h, line("repli")); }
+    else if (j.to === "fin" && g.event === "second" && !g.two) {
+      const [o2, r2] = pick(D.second[s].filter(x => x[0] !== g.o && !x[2].includes(g.o)), r);
+      g.two = [o2, r2]; g.reform = false; g.retry = false;
+      say = join(say, pick(D.pool.autre, r), now(g)[1].p);
+    }
     else if (j.to === "raison") { g.phase = "raison"; say = join(intro(g, r), re.v); }
-    else if (j.to === "fin") { g.phase = g.end; say = join(say, g.end === "doute" ? D.pool.doute[s][g.doubt].d : pick(D.pool.signal[s], r)); }
+    else if (j.to === "fin") { g.phase = g.two ? "signal" : g.end; say = join(say, g.phase === "doute" ? D.pool.doute[s][g.doubt].d : pick(D.pool.signal[s], r)); }
     else if (j.to === "signal") { g.phase = "signal"; say = join(say, pick(D.pool.signal[s], r)); }
     else if (g.slip >= 2 && g.phase === "signal") { g.phase = "doute"; g.slip = 0; g.asked = false; g.doubt = (g.doubt + 1) % 4; say = join(D.react.ferme._[0], D.pool.doute[s][g.doubt].d); }
     if (g.n >= MAX) return finish(g, g.trust >= WIN && (g.phase === "signal" || g.phase === "doute") ? "half" : "lose", r, D.fin.temps._);
@@ -194,6 +224,6 @@ const ENGINE = (() => {
     const miss = g.log.filter(x => x.gap >= 4).sort((a, b) => b.gap - a.gap)[0] || null;
     return { good, miss };
   }
-  return { newGame, play, options, judge, value, debrief, weakest, LEVELS, MAX, WIN, HALF };
+  return { gen, newGame, play, options, judge, value, debrief, weakest, LEVELS, MAX, WIN, HALF };
 })();
 if (typeof module !== "undefined") module.exports = ENGINE;

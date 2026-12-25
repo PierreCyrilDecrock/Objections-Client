@@ -7,10 +7,19 @@ Mandataire immobilier débutant. Prendre les bons réflexes face aux objections 
 - 100 % hors ligne sur iPhone une fois installé ; aucune dépendance externe.
 - 13 objections (8 vendeurs, 5 acheteurs) x 3 raisons cachées x 4 caractères = 156 situations.
 - Client à état : confiance, compréhension, patience. Une même réponse est bonne ou mauvaise selon le moment.
-- Environ 8 échanges, on peut perdre.
+- 10 échanges au plus, on peut perdre.
 - Débrief : meilleur moment, occasion manquée, raison cachée, meilleure formulation.
 - Profil de réflexes au fil des parties, et tirage orienté vers le point faible.
 - Option « réponds à voix haute » (chrono 20 s), désactivée au départ.
+
+## Le caractère décide (règles du 2026-12-25)
+Une recette unique, sans regarder le caractère, gagnait presque toujours. Désormais la mauvaise forme coûte cher et ne fait pas avancer.
+- Pressé : une seule question, puis une réponse courte. Reformuler ou sortir un document l'agace.
+- Bavard : résumer son problème avant de répondre, puis répondre simplement.
+- Méfiant : montrer qu'on a compris avant de questionner, puis prouver.
+- Analytique : des chiffres et des écrits, y compris pour le dernier doute.
+- Imprévus (25 % des parties en Ouvert, 50 % en Réservé, 75 % en Coriace) : une deuxième objection, ou un client qui se referme et qu'il faut accueillir au lieu d'insister.
+`npm test` joue la recette unique et échoue si elle redevient suffisante.
 
 ## Hors périmètre
 IA en direct, compte utilisateur, synchronisation, saisie libre.
