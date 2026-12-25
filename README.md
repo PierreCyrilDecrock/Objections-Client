@@ -15,7 +15,7 @@ npm run test:ecran   # parcours dans un navigateur, après un build
 ## Où se trouve quoi
 
 - `app/data.js` : tous les textes. 13 objections, 3 raisons cachées chacune, 4 caractères, réactions, explications du débrief.
-- `app/engine.js` : le moteur, sans interface. `judge` donne l'effet de chaque réflexe selon le moment et le caractère, `options` choisit les quatre réponses, `LEVELS` règle la difficulté.
+- `app/engine.js` : le moteur, sans interface. `judge` donne l'effet de chaque réflexe selon le moment et le caractère, `options` choisit les quatre réponses, `LEVELS` règle la difficulté et la fréquence des imprévus.
 - `app/index.html` : les écrans, les dessins et les scores gardés sur l'appareil (clé `face-au-client.v1`).
 - `app/sw.js` : le mode hors ligne. Un nouveau fichier de `app/` s'ajoute aussi à sa liste `FILES`.
 - `build.mjs` : copie `app/` dans `dist/` et date le cache, pour que les téléphones reçoivent les mises à jour.
