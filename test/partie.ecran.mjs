@@ -13,7 +13,7 @@ async function jouer(page) {
 test('une partie va jusqu’au débrief et compte dans les réflexes', async ({ page }) => {
   const erreurs = []
   page.on('pageerror', (e) => erreurs.push(e.message))
-  await page.goto('/')
+  await page.goto('/jeu.html')
   await jouer(page)
   await page.locator('[data-go=stats]').first().click()
   await expect(page.locator('.head')).toContainText('1 client rencontré')
@@ -21,7 +21,7 @@ test('une partie va jusqu’au débrief et compte dans les réflexes', async ({ 
 })
 
 test('une partie en cours reprend après fermeture', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/jeu.html')
   await page.click('#start')
   const phrase = await page.locator('.bub').innerText()
   await page.reload()
@@ -29,7 +29,7 @@ test('une partie en cours reprend après fermeture', async ({ page }) => {
 })
 
 test('le jeu fonctionne sans connexion', async ({ page, context }) => {
-  await page.goto('/')
+  await page.goto('/jeu.html')
   await expect(page.locator('#off')).toHaveText('Prêt à jouer sans connexion.')
   await context.setOffline(true)
   await page.reload()
@@ -38,7 +38,7 @@ test('le jeu fonctionne sans connexion', async ({ page, context }) => {
 
 test('les quatre réponses tiennent à l’écran d’un iPhone dans Safari', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 664 })
-  await page.goto('/')
+  await page.goto('/jeu.html')
   let vus = 0, visibles = 0
   for (let partie = 0; partie < 6; partie++) {
     await page.click('#start')
@@ -56,7 +56,7 @@ test('les quatre réponses tiennent à l’écran d’un iPhone dans Safari', as
 })
 
 test('le bilan s’accorde avec une cliente', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/jeu.html')
   await page.evaluate(() => {
     const g = ENGINE.newGame({ level: 'ouvert', force: ['commission', 0, 'presse'], precise: true, event: null }, () => 0.1)
     g.f = 1; g.name = 'Mme Roux'
@@ -70,7 +70,7 @@ test('le bilan s’accorde avec une cliente', async ({ page }) => {
 })
 
 test('un client raté revient quelques parties plus tard', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/jeu.html')
   await page.evaluate(() => {
     const who = { o: 'cher', r: 1, c: 'bavard', f: 1, name: 'Mme Roux', age: 50, look: 3, what: 'visite une maison', due: 4, miss: 1 }
     localStorage.setItem('face-au-client.v1', JSON.stringify({ side: 'a', count: 4, redo: [who] }))

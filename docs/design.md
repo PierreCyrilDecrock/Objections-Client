@@ -1,3 +1,17 @@
+# Guide des objections (2026-12-25)
+
+## Intention
+Le jeu à choix multiples ne varie pas comme un vrai échange. Le guide le remplace comme écran principal : on cherche ce que le client a dit, on lit ce que ça veut dire, on voit quels types de réponses sont possibles.
+
+## Choix
+- 33 objections : 18 vendeurs, 15 acheteurs, rangées par sujet. Les 13 du jeu sont reprises, 20 sont nouvelles.
+- Une fiche suit l'ordre du rendez-vous : vrai sens, première réponse, réponses selon la raison, à éviter, suite à proposer, effet pour l'autre partie, règle utile, notes personnelles.
+- La recherche accepte les mots du client, sans accents, et propose les fiches les plus proches pour une phrase entière.
+- Le jeu reste dans `jeu.html`, avec ses scores, tant que son sort n'est pas décidé.
+- Approches écartées : améliorer le jeu (même limite), IA en direct (demande du réseau).
+
+---
+
 # Jeu d'entraînement aux objections - design validé (2026-12-25)
 
 ## Intention
