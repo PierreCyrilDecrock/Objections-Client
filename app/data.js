@@ -423,6 +423,125 @@ objections: [
 ],
 
 /* Réserves de réponses, par côté : v = vendeur, a = acheteur */
+/* Autres façons de dire la même chose, pour qu'on reconnaisse la situation et pas la phrase.
+   Mêmes champs que l'objection ; r suit l'ordre des raisons, avec [q, arg, pro]. Facultatif. */
+more: {
+  commission: {
+    q: ["Qu'est-ce qui vous fait dire que c'est beaucoup ?", "Vous vous attendiez à quoi, et pourquoi ?"],
+    ref: ["Oui, c'est de l'argent, et vous voulez être sûr(e) qu'il est bien employé."],
+    arg: ["Mes honoraires sont dans la moyenne du secteur, et vous avez un vrai service derrière."],
+    fin: ["On remplit le mandat maintenant, et je passe faire les photos mardi matin. C'est bon pour vous ?"],
+    r: [["Cette autre offre, comment vous l'a-t-on présentée ?", "À ce prix-là, demandez qui ouvre la porte aux visiteurs. Chez moi, c'est moi, et je vérifie leur budget avant.", "Sortez leur devis, je sors le mien. On coche ce qui est inclus, et vous jugez sur pièces."],
+      ["Qu'est-ce qui ne passe pas, dans ces comptes ?", "Donnez-moi la somme qu'il vous faut. On part de là, et je vous dis franchement si le marché peut suivre.", "Je pose le calcul devant vous : prix de vente, honoraires, reste pour racheter. Vous gardez la feuille."],
+      ["Qu'est-ce qui vous a manqué, à ce moment-là ?", "Je vous appelle chaque vendredi, qu'il y ait du nouveau ou non. Et sans vente, vous ne me devez rien.", "Regardez ce compte rendu de visite : vous en recevrez un chaque semaine. C'est noté dans le mandat."]] },
+  seul: {
+    q: ["Comment ça se passe, depuis que vous vous en occupez ?", "Qu'est-ce qui compte le plus pour vous dans cette vente ?"],
+    ref: ["Vous avez pris les choses en main, et vous tenez à mener ça à votre façon."],
+    arg: ["Un agent a un fichier d'acheteurs, des outils et l'expérience que vous n'avez pas."],
+    fin: ["Je prépare le mandat, et on refait les photos ensemble samedi matin. Ça vous convient ?"],
+    r: [["Quand vous pensez partage, quel chiffre vous vient en tête ?", "Comparons ce qu'il vous reste dans les deux cas. Si vendre sans moi rapporte plus, je vous le dirai.", "Écrivons deux colonnes : vente seule, vente avec moi. On compare la dernière ligne, avec les ventes de la rue."],
+      ["Savoir ce qui se passe, pour vous, ça veut dire quoi ?", "Aucune visite sans votre accord, et un message après chacune. Vous gardez la main du début à la fin.", "Regardez ce suivi : chaque appel, chaque visite, chaque avis. Vous y avez accès quand vous voulez."],
+      ["Qu'est-ce qui se passe, une fois les visiteurs repartis ?", "Je fais le tri au téléphone avant de vous déranger. Trois visites sérieuses valent mieux que quinze curieux.", "Reprenons vos quinze contacts avec ma grille : budget, banque, délai. On verra combien pouvaient acheter."]] },
+  exclu: {
+    q: ["Une seule agence, qu'est-ce que ça changerait pour vous ?", "Vous avez déjà signé une exclusivité ? Racontez-moi."],
+    ref: ["Vous voulez garder votre liberté, et ce mot-là donne l'impression de la perdre."],
+    arg: ["Toutes les études le disent : un bien en exclusivité part plus vite et au meilleur prix."],
+    fin: ["Je note les trois mois et les dates du plan, vous relisez tout, et on signe. D'accord ?"],
+    r: [["Qu'est-ce que vous voudriez pouvoir faire, dans ce cas-là ?", "On écrit une porte de sortie : si le plan n'est pas tenu à un mois, vous reprenez votre liberté.", "Lisez cette clause : ce que je fais, à quelle date, et comment vous partez si ce n'est pas fait."],
+      ["Qu'est-ce que chacun ferait de plus que les autres ?", "Un acheteur n'achète pas cinq fois. À plusieurs, chacun baisse le prix pour vendre le premier.", "Prenons ce bien, en vente dans trois agences. Voici les trois annonces : regardez les prix et les photos."],
+      ["Et cette personne, elle attend quoi de vous ?", "Votre ami peut amener son acheteur, je lui ouvre la porte. Vous tenez parole, avec un seul interlocuteur.", "Voici comment on partage les honoraires entre agences, noir sur blanc. Vous pouvez le montrer à votre ami."]] },
+  prix: {
+    q: ["Qu'est-ce qui vous fait penser à ce prix-là ?", "À quoi pensez-vous que mon estimation ne rend pas justice ?"],
+    ref: ["Vous attendiez un autre chiffre, et le mien vous paraît loin de la réalité."],
+    arg: ["Croyez-en mon expérience, à ce prix-là vous n'aurez pas une seule visite."],
+    fin: ["On retient ce prix, je rédige l'annonce ce soir et vous la relisez demain. On signe le mandat ?"],
+    r: [["Qu'est-ce qui s'est vendu près de chez vous, récemment ?", "Votre voisin est un bon repère. Voyons ce qu'il avait de plus ou de moins, et on corrige le prix.", "Voici la fiche de sa vente : surface, date, prix au mètre. Mettons la vôtre à côté."],
+      ["Et derrière, qu'est-ce qu'il y a, justement ?", "Quinze ans de travail, ça se raconte. Mettons-le en avant, et gardons un prix qui fait venir les gens.", "Sortez vos factures et vos photos d'avant. On en fait un dossier, et je chiffre ce qui compte à la vente."],
+      ["Qu'est-ce qui se passe pour vous, en dessous de ce prix ?", "Partons de ce que vous devez à la banque. On saura vite s'il faut vendre maintenant ou attendre un peu.", "Prenez votre dernier relevé de prêt. On pose le solde, les frais, et on voit le prix minimum."]] },
+  collegue: {
+    q: ["Qu'est-ce qu'on vous a montré pour arriver à ce chiffre ?", "Et vous, qu'avez-vous pensé en voyant les deux prix ?"],
+    ref: ["Deux professionnels, deux prix : il y a de quoi se poser des questions."],
+    arg: ["Mon estimation est sérieuse, je connais très bien le secteur et les acheteurs."],
+    fin: ["Je lance l'annonce lundi au prix retenu, et on fait le point le 20. On signe le mandat ?"],
+    r: [["Qu'est-ce qui vous ferait dire, plus tard, que c'était une erreur ?", "Testons trois semaines un prix un peu plus haut. Sans visite, on saura que ce n'était pas le bon.", "Voici les prix affichés et les prix signés du quartier. Regardez l'écart, et décidez en connaissance de cause."],
+      ["Un bon travail, à quoi le reconnaissez-vous ?", "J'ai retiré du prix ce qui est à refaire et ajouté le jardin. Voilà mon raisonnement, en clair.", "Prenez ma feuille de calcul : chaque ligne a sa source. Posez-moi toutes vos questions dessus."],
+      ["Qui d'autre a son mot à dire, dans cette vente ?", "Appelons votre frère ensemble. Il me pose ses questions, et ce n'est plus à vous de trancher entre nous.", "Je vous laisse deux exemplaires du dossier, un pour chacun. Votre frère aura les mêmes chiffres que vous."]] },
+  debutant: {
+    q: ["Qu'est-ce qui vous rassurerait, chez un agent ?", "Pourquoi cette question ? Vous avez quelque chose en tête ?"],
+    ref: ["Vous voulez savoir si vous pouvez compter sur moi. À votre place, je demanderais aussi."],
+    arg: ["J'ai suivi une formation complète, et mon réseau est l'un des plus connus."],
+    fin: ["On signe pour trois mois, et je vous envoie le planning des photos ce soir. Ça vous va ?"],
+    r: [["Vous pensez à un papier en particulier ?", "Je ne travaille pas sans filet : le réseau contrôle le dossier avant la signature, et le notaire aussi.", "Prenons la liste des diagnostics et des actes. En face de chacun, le nom de la personne qui contrôle."],
+      ["Qu'est-ce que vous voudriez que je réponde, dans ce cas ?", "Une offre basse, je demande d'abord sur quoi elle repose. Et c'est vous qui dites oui ou non, jamais moi.", "Écrivons votre prix plancher dans le dossier. Toute offre vous arrive par écrit, avec mes arguments en réponse."],
+      ["Et moi, qu'est-ce que je devrais faire en premier, selon vous ?", "Demain, les photos. Jeudi, l'annonce. La semaine suivante, les visites. Et je vous appelle chaque vendredi.", "Tenez, le calendrier des quinze jours, avec une case par action. Vous pourrez cocher avec moi."]] },
+  presse: {
+    q: ["Si rien ne presse, qu'est-ce qui vous a fait m'appeler ?", "Qu'est-ce qui devrait arriver pour que ce soit le moment ?"],
+    ref: ["Vous préférez prendre le temps, et ne pas vous laisser bousculer."],
+    arg: ["Plus tôt vous vendez, plus tôt vous êtes tranquille. Autant s'y mettre maintenant."],
+    fin: ["Prenons rendez-vous mardi à 10 heures pour ouvrir le dossier. Je vous le note ?"],
+    r: [["Où est-ce que vous aimeriez être, dans un an ?", "Vendre ne veut pas dire partir le lendemain. On fixe un délai long, le temps de trouver votre futur logement.", "Regardez ce planning : trois mois entre le compromis et l'acte. Plaçons votre recherche dedans."],
+      ["Qu'est-ce qui vous aiderait, en ce moment ?", "On ira à votre rythme à tous les deux. Je note vos questions, et rien ne part sans vos deux accords.", "Voici les étapes par écrit, et les moments où il faut deux signatures. Vous pourrez en parler au calme."],
+      ["Si vous ne deviez faire qu'une chose, ce serait laquelle ?", "Commençons par une seule pièce. Pour le reste, je connais des gens qui trient et qui débarrassent.", "Prenons une feuille : à garder, à donner, à laisser. On la remplit pièce par pièce, en vingt minutes."]] },
+  agences: {
+    q: ["Qu'est-ce qui vous plaît dans leur façon de travailler ?", "Où en êtes-vous de la vente, aujourd'hui ?"],
+    ref: ["Vous avez déjà donné votre confiance à quelqu'un, et c'est tout à votre honneur."],
+    arg: ["Avec moi, vous aurez de meilleures photos et une annonce bien plus visible."],
+    fin: ["Je vous rappelle le 21, une fois votre mandat terminé, pour lancer le mien. On fait comme ça ?"],
+    r: [["Et vous, ce calme, comment vous l'expliquez ?", "Trois visites en quatre mois, il y a une cause. Relisons le prix et l'annonce, et je vous dis ce que je changerais.", "Voici votre annonce et celles d'à côté, imprimées. Entourez ce qui vous donne envie, on verra ce qui manque."],
+      ["Qu'est-ce qui vous inquiète, dans ces papiers ?", "Respectez votre contrat jusqu'au bout, je n'y touche pas. On se parle après, et vous ne risquez rien.", "Lisons la page sur la durée. La date est là : avant, on ne signe rien, et je vous l'écris."],
+      ["Qu'est-ce que vous attendez de lui, au fond ?", "Vous pouvez l'apprécier et vouloir vendre. Dites-lui ce que vous attendez, avec une date, et voyez.", "Je vous écris les trois points à voir avec lui : visites, retours, prochain pas. Vous comparerez ensuite."]] },
+  cher: {
+    q: ["Qu'est-ce qui vous fait dire que le prix est trop haut ?", "Vous aviez quel prix en tête, et d'où vient-il ?"],
+    ref: ["Le bien vous parle, mais le chiffre vous arrête. C'est important d'en être à l'aise."],
+    arg: ["C'est le prix du marché, tous les biens du quartier se vendent à ce niveau."],
+    fin: ["On remplit l'offre ensemble, vous relisez chaque ligne, et je l'envoie ce soir. D'accord ?"],
+    r: [["Qu'est-ce que vous comptez, dans tout ce qui s'ajoute ?", "Vous dépassez de peu. On peut proposer un prix qui tient dans votre budget, et je le défendrai au vendeur.", "Écrivons le total avec les frais de notaire et ce que la banque accepte. L'écart exact servira pour l'offre."],
+      ["Entre les deux, lequel vous attire, et pourquoi ?", "Moins cher à l'achat ne veut pas dire moins cher à vivre. Regardons le chauffage, les charges, l'état.", "Apportez l'autre annonce. On met les charges, l'énergie et les travaux en face, et on additionne."],
+      ["Qu'est-ce qu'il vous faudrait pour être à l'aise avec ce prix ?", "Prenez le temps de comparer avant de décider. Si les ventes voisines sont plus basses, votre offre peut l'être.", "Voici où trouver les prix de vente officiels. Cherchez la rue vous-même, et on en reparle."]] },
+  reflechir: {
+    q: ["Je comprends. Sur quoi porte votre réflexion ?", "Si vous deviez décider ce soir, qu'est-ce qui vous retiendrait ?"],
+    ref: ["Vous ne voulez pas décider sur un coup de tête, et vous avez bien raison."],
+    arg: ["Franchement, à ce prix et dans ce quartier, vous ne trouverez pas mieux."],
+    fin: ["Je vous propose d'écrire l'offre maintenant, avec vos conditions dedans. On s'y met ?"],
+    r: [["Qu'est-ce que chacun de vous en a pensé ?", "Listez chacun ce qui vous plaît et ce qui bloque. Si la cuisine est seule en cause, on cherche une solution.", "Voici les mesures et trois photos de la cuisine. Un cuisiniste vous dira ce qu'on peut en faire, et le coût."],
+      ["Ce petit truc, vous l'avez remarqué où ?", "Cette tache, je ne connais pas son origine. Je me renseigne avant ce soir, et on ne décide rien d'ici là.", "Je demande au vendeur la facture ou le constat du dégât des eaux. Vous le lirez avant toute décision."],
+      ["Qu'est-ce qu'il faudrait régler en premier ?", "C'est très courant, et ça se règle vite. Voyez votre banque d'abord, et on revient visiter ensuite.", "Prenez cette fiche : revenus, apport, crédits en cours. Remplie, elle suffit pour un premier rendez-vous."]] },
+  travaux: {
+    q: ["Quand vous regardez autour de vous, qu'est-ce qui vous arrête ?", "Les travaux, pour vous, qu'est-ce que ça représente ?"],
+    ref: ["Vous voyez tout ce qu'il y a à faire, et ça pèse dans la balance."],
+    arg: ["Ce n'est que de la décoration, un coup de peinture et ce sera comme neuf."],
+    fin: ["Je réserve l'artisan pour samedi, et on écrit l'offre avec son devis en main. D'accord ?"],
+    r: [["Qu'est-ce qui vous ferait peur, si ça ne s'arrêtait pas ?", "Faisons le tour en trois listes : obligatoire, utile, plus tard. Vous ne payez pas tout le premier jour.", "Deux artisans peuvent passer cette semaine. Avec deux devis écrits, vous aurez un montant, pas une crainte."],
+      ["En ce moment, à quoi ressemblent vos journées ?", "Commencez par la chambre du bébé et la salle de bains. Le reste se fait plus tard, une pièce à la fois.", "Voici un calendrier avec les clés un mois avant le déménagement. On y place les pièces à finir d'abord."],
+      ["Qu'est-ce qu'on vous a raconté ?", "Votre père a raison d'être prudent. Voyons si on retrouve ici ce qui lui est arrivé, point par point.", "Prenons les diagnostics et l'avis d'un artisan. Montrez-les à votre père, il vous dira ce qu'il en pense."]] },
+  autres: {
+    q: ["Dans ceux que vous allez voir, qu'est-ce que vous cherchez ?", "Celui-ci, vous lui mettriez combien sur dix, et pourquoi ?"],
+    ref: ["Vous voulez pouvoir choisir sans regret, donc voir ce qui existe."],
+    arg: ["J'ai fait beaucoup de visites, et je peux vous dire que celui-ci sort du lot."],
+    fin: ["Je vous réserve une deuxième visite samedi, et si ça se confirme, on fait l'offre. Ça vous va ?"],
+    r: [["Ce qui manque, vous pourriez vous en passer ?", "Si c'est obligatoire, celui-ci n'est pas pour vous. Je note l'extérieur, et je vous appelle dès que j'en ai un.", "Voici les biens avec balcon dans votre budget, et leur surface. Vous verrez ce qu'il faudrait échanger."],
+      ["Qu'est-ce qu'il aurait de plus, celui-là ?", "Décidez ce qui vous suffit, avant de chercher le mieux. Si celui-ci y répond, vous saurez quoi faire.", "Reprenons vos visites sur un tableau, avec une note pour chacune. On verra si celui-ci est devant."],
+      ["Dans quel endroit vous êtes-vous déjà senti(e) bien ?", "Trouvons deux choses que vous voulez vraiment, et deux que vous ne voulez pas. On visitera moins, mais mieux.", "Voici une fiche avec dix critères. Classez-les chacun de votre côté, et on compare vos deux listes."]] },
+  attendre: {
+    q: ["Vous attendez une baisse de quoi, au juste ?", "Et si ça ne baissait pas, vous feriez quoi ?"],
+    ref: ["Vous ne voulez pas acheter au mauvais moment et vous en vouloir ensuite."],
+    arg: ["Les prix finissent toujours par remonter, c'est le meilleur placement qui soit."],
+    fin: ["Voyons le courtier vendredi, et si le budget tient, on rédige l'offre ensemble. D'accord ?"],
+    r: [["Qu'est-ce que vous voulez garder de côté, à la fin du mois ?", "On peut allonger la durée ou viser moins cher. Si la mensualité ne vous laisse pas de marge, on n'y va pas.", "Écrivons votre budget du mois, avec une ligne pour les imprévus. La mensualité doit entrer dedans."],
+      ["De votre côté, qu'est-ce qui pourrait changer bientôt ?", "Rien ne sert de forcer avant la fin de l'essai. On peut visiter pour comparer, et décider après.", "Je note la date de fin d'essai et les papiers que la banque voudra. Vous aurez tout sur une page."],
+      ["Et ce qu'on vous a dit, ça concernait quel genre de bien ?", "Votre collègue a peut-être eu raison, pour son quartier. Ici, regardons plutôt si ce prix vous va.", "Voici les ventes signées ici depuis un an, mois par mois. Vous me direz si vous y voyez la même baisse."]] },
+  doute: { v: [
+      ["C'est une grande décision, prenez-la au sérieux. Vous gardez le dernier mot, sur le prix comme sur l'acheteur.", "Lisons la page qui dit ce que je peux faire sans vous. Vous verrez, elle est très courte."],
+      ["Ça arrive. Dans ce cas, on en parle avant que ça vous coûte, et je vous dis ce que le contrat prévoit.", "Entourons ensemble la date de fin et la façon d'arrêter. Vous saurez exactement où vous en êtes."],
+      ["Alors on change quelque chose : les photos, le texte ou le prix. Je vous appelle, et on choisit.", "Prenez ce plan en trois étapes, avec une date devant chacune. Il dit ce qu'on change si rien ne bouge."],
+      ["C'est chez vous, donc c'est vous qui fixez les heures. Je n'amène que des gens dont j'ai vérifié le projet.", "Voici la fiche remplie avant chaque visite : nom, budget, projet. Vous la lisez, puis vous dites oui ou non."]],
+    a: [
+      ["On peut avoir peur et bien décider. Dites-moi ce qui vous pèse le plus, et on commence par là.", "Prenez ce calendrier : offre, compromis, prêt, acte. À chaque date, ce que vous pouvez encore décider."],
+      ["Si votre prêt est refusé et que la condition est bien écrite, vous n'achetez pas. On la fera vérifier.", "Voici un exemple de condition de prêt, avec le montant et le délai. Montrez-le à votre notaire."],
+      ["Mieux vaut chercher maintenant. Dites-moi ce qui vous inquiète, et on le vérifie avant de signer.", "Prenons la liste des diagnostics, un par un. Je note vos questions, et vous aurez les réponses écrites."],
+      ["Alors revenez le voir une fois, à une autre heure. Si l'envie est toujours là demain, vous saurez.", "Voici vos critères du départ. Cochons ceux qu'il remplit, et vous verrez si c'est de l'emballement."]] }
+},
+
 /* Deuxième objection possible en cours de partie : [objection, raison, objections de départ avec lesquelles elle se contredirait] */
 second: {
   v: [["commission", 0, []], ["commission", 2, ["agences"]], ["exclu", 0, ["agences"]], ["debutant", 0, []], ["debutant", 1, []]],

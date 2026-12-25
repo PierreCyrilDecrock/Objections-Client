@@ -13,4 +13,4 @@ Jeu d'entraînement aux objections immobilières, en français, pour iPhone, 100
 
 ## Ajouter une objection
 
-Compléter `app/data.js` avec les mêmes champs que les autres et trois raisons, puis adapter les nombres vérifiés dans `test/moteur.test.cjs` et affichés sur l'accueil.
+Compléter `app/data.js` avec les mêmes champs que les autres et trois raisons, ses autres formulations dans `more`, puis adapter les nombres vérifiés dans `test/moteur.test.cjs` et affichés sur l'accueil.

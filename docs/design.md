@@ -21,6 +21,10 @@ Une recette unique, sans regarder le caractère, gagnait presque toujours. Déso
 - Imprévus (25 % des parties en Ouvert, 50 % en Réservé, 75 % en Coriace) : une deuxième objection, ou un client qui se referme et qu'il faut accueillir au lieu d'insister.
 `npm test` joue la recette unique et échoue si elle redevient suffisante.
 
+## Clients ratés et formulations
+- Un client non convaincu revient trois parties plus tard, avec le même visage et la même raison, jusqu'à être convaincu. Jamais deux retours de suite, et « Rejouer ce client » ne compte pas comme une reconquête : on vient de lire la réponse.
+- Les bonnes réponses ont plusieurs formulations. Le jeu choisit d'abord celles que le joueur n'a pas vues récemment.
+
 ## Hors périmètre
 IA en direct, compte utilisateur, synchronisation, saisie libre.
 
