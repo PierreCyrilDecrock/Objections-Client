@@ -1,0 +1,15 @@
+{
+  "name": "face-au-client",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "npm run build && npx http-server dist -p 4173 -c-1",
+    "test": "node test/moteur.test.cjs",
+    "build": "node build.mjs",
+    "test:ecran": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.50.0",
+    "http-server": "^14.1.1"
+  }
+}

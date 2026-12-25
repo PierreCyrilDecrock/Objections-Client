@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Face au client</title>
+<meta name="claude:search" content="Jeu d'entraînement aux objections immobilières, en français. Un vendeur ou un acheteur dessiné parle, on choisit une réponse parmi quatre, sa confiance monte ou baisse, puis un débrief montre la raison cachée et les réflexes à travailler. Bleu plaque de rue et orange panneau à vendre. Jeu de rôle, simulateur de vente, quiz de négociation.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Face au client"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#1d3fa3">
+<style>
+@font-face{font-family:BC;font-weight:700;src:url(fonts/bc7.woff2) format("woff2");font-display:swap}
+@font-face{font-family:B;font-weight:400;src:url(fonts/b4.woff2) format("woff2");font-display:swap}
+@font-face{font-family:B;font-weight:600;src:url(fonts/b6.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1433);--ink:light-dark(#101a3d,#eef2ff);--soft:light-dark(#4b557a,#b4bfe6);--line:light-dark(#cbd3ea,#33407a);--card:light-dark(#fff,#16214d);--blue:#1d3fa3;--deep:#122a75;--or:#ff6a2b;--good:light-dark(#0b6b3a,#7fe0a8);--bad:light-dark(#b3261e,#ffa99f);--link:light-dark(#1d3fa3,#a9beff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.45 B,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:BC,"Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}p{margin:0}
+button,select{font:inherit;color:inherit;touch-action:manipulation}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+#app{max-width:620px;margin:auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding-bottom:max(20px,env(safe-area-inset-bottom))}
+.pad{padding:18px max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left))}
+.main{display:block;width:100%;min-height:56px;border:0;border-radius:10px;background:var(--or);color:#1c0d04;font:700 25px/1 BC,sans-serif;padding:12px}
+.main:active{transform:translateY(1px)}
+.sec{width:100%;min-height:48px;border:2px solid var(--link);border-radius:10px;background:none;color:var(--link);font-weight:600;padding:8px 12px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* accueil */
+.hero{background:#f2b79b;padding-top:env(safe-area-inset-top);overflow:hidden}.hero svg{display:block;width:100%;height:auto}
+fieldset{border:0;padding:0;margin:0 0 16px}legend,.lab{font-weight:600;padding:0;margin-bottom:6px;display:block}
+.seg{display:flex;border:2px solid var(--blue);border-radius:10px;overflow:hidden}
+.seg button{flex:1;min-height:46px;border:0;background:var(--card);padding:6px 4px}.seg button+button{border-left:2px solid var(--blue)}
+.seg [aria-pressed=true]{background:var(--blue);color:#fff;font-weight:600}
+.hint{font-size:15px;color:var(--soft);margin-top:6px}
+select{width:100%;min-height:48px;border:2px solid var(--line);border-radius:10px;background:var(--card);padding:0 10px;font-size:16px}
+.tog{display:flex;gap:12px;align-items:center;min-height:48px;margin-bottom:12px}.tog input{width:24px;height:24px;accent-color:var(--blue);flex:none}
+/* partie */
+.scene{background:var(--blue);position:relative;padding-top:env(safe-area-inset-top)}.scene svg{display:block;width:100%;height:auto;max-height:36vh}
+.top{display:flex;align-items:center;gap:10px;color:#fff;padding:4px 8px 4px 16px;min-height:48px}.top b{font:700 21px/1.05 BC,sans-serif}.top span{display:block;font-size:14px}.top div{flex:1}
+.top button{width:44px;height:44px;border:0;background:none;color:#fff;font-size:28px;line-height:1}
+.gauge{background:var(--deep);color:#fff;padding:8px 16px 10px;display:flex;align-items:center;gap:10px;font-size:15px}
+.gauge i{flex:1;height:12px;border-radius:6px;background:#ffffff38;position:relative}.gauge i b{position:absolute;inset:0 auto 0 0;border-radius:6px;background:var(--or);transition:width .5s}
+.gauge i u{position:absolute;top:-3px;bottom:-3px;width:3px;background:#fff;left:60%}
+.fb{font-size:15px;font-weight:600;padding:10px 0 0}.ok{color:var(--good)}.ko{color:var(--bad)}
+.bub{font-size:19px;line-height:1.35;font-weight:600;padding:14px 0 14px;animation:up .35s}
+@keyframes up{from{opacity:0;transform:translateY(8px)}}
+.opts{display:grid;gap:9px}.opts button{text-align:left;border:2px solid var(--line);border-radius:12px;background:var(--card);padding:11px 13px;min-height:52px;font-size:16px;line-height:1.35}
+.opts button:active{border-color:var(--link)}
+.wait{text-align:center;padding:10px 0}.wait b{font:700 64px/1 BC,sans-serif;display:block;font-variant-numeric:tabular-nums}
+/* bilan */
+.res{background:var(--blue);color:#fff;padding:calc(22px + env(safe-area-inset-top)) 18px 22px}.res h1{font-size:44px}.res p{margin-top:8px}
+.res .q{font-weight:600;font-size:19px}
+.blk{padding:16px 0;border-bottom:1px solid var(--line)}.blk h2{font-size:24px;margin-bottom:6px}.blk p+p{margin-top:8px}.blk .hint{margin-top:4px}
+.better{background:light-dark(#e3ebff,#22326f);border-radius:10px;padding:11px 13px}
+details{border-bottom:1px solid var(--line)}summary{padding:13px 0;font-weight:600;cursor:pointer;min-height:48px}
+.log{padding:0 0 12px;list-style:none;margin:0}.log li{padding:9px 0}.log em{font-style:normal;color:var(--soft);display:block;font-size:15px}
+.acts{display:grid;gap:10px;padding-top:18px}
+/* réflexes */
+.head{background:var(--blue);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 18px 18px}.head button{border:0;background:none;color:#fff;min-height:44px;padding:0;font-weight:600}.head h1{font-size:40px}.head p{margin-top:6px}
+.sk{padding:12px 0}.sk div{display:flex;justify-content:space-between;gap:10px;font-weight:600}.sk i{display:block;height:12px;border-radius:6px;background:var(--line);margin:6px 0 4px;overflow:hidden}.sk i b{display:block;height:100%;background:var(--blue)}
+[data-theme=dark] .sk i b{background:#7f9cff}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .sk i b{background:#7f9cff}}
+.fi{padding:0 0 14px}.fi h3{font-size:20px;margin:14px 0 4px}.fi p{margin-top:5px}.fi b{font-weight:600}
+</style></head><body>
+<main id="app"></main>
+<script src="data.js"></script><script src="engine.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s), app = $("#app"), D = DATA, E = ENGINE, KEY = "face-au-client.v1";
+const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const fr = s => esc(String(s).replace(/'/g, "\u2019").replace(/\.\.\./g, "\u2026").replace(/ ([?!:;»%€])/g, "\u00a0$1").replace(/« /g, "«\u00a0").replace(/(\d) (\d{3})/g, "$1\u00a0$2"));
+const blank = () => ({ side: "v", level: "ouvert", obj: "", voice: false, skill: {}, bad: {}, turns: 0, games: [], cur: null, view: "home" });
+let S = blank(), tick = null, lock = 0;
+const load = o => { if (o && typeof o === "object") S = { ...blank(), ...o }; if (S.cur && (!Array.isArray(S.cur.opts) || !D.objections.some(x => x.id === S.cur.o))) S.cur = null; if (!Array.isArray(S.games)) S.games = []; };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const obj = id => D.objections.find(o => o.id === id);
+
+/* ---- dessins ---- */
+function person(g, mood) {
+  const L = g.look, skin = ["#f6cfae", "#e8b48c", "#c98d63", "#8d5a3b", "#fadcc4"][L % 5], sh = ["#e2b08b", "#cf9670", "#ab7049", "#70432a", "#ebc0a3"][L % 5];
+  const old = g.age > 56, hair = old ? ["#d9d9de", "#b9bac4", "#f1efe9"][L % 3] : ["#2b1d18", "#191722", "#5d3420", "#a8672f", "#d5a24c"][(L >> 3) % (L % 5 === 2 || L % 5 === 3 ? 2 : 5)];
+  const top = ["#ff6a2b", "#ffd23e", "#f4f1ea", "#e5476b", "#29b3a6"][(L >> 5) % 5], st = (L >> 7) % 3;
+  const m = mood < 25 ? -1 : mood < 45 ? -.45 : mood < 60 ? .1 : mood < 75 ? .6 : 1;
+  const hairBack = g.f ? ["M128 92c-8-62 112-62 104 0 4 34 8 52 2 66h-108c-6-14-2-32 2-66z", "M130 96c-6-64 106-64 100 0l2 26h-104z", "M126 92c-4-66 112-66 108 0 10 22 4 44-6 48h-96c-10-4-16-26-6-48z"][st] : "";
+  const hairTop = g.f ? "M136 92c0-52 88-52 88 0-14-6-20-18-26-26-12 14-40 22-62 26z" : st === 1 && old ? "M136 94c-4-16 0-26 6-32-2 14-2 20-2 32zM224 94c4-16 0-26-6-32 2 14 2 20 2 32z" : "M134 92c-6-56 98-58 92 0-6-4-8-14-10-20-22 6-50 6-70-2-4 6-8 16-12 22z";
+  const br = 10 * -m * .5, ey = mood < 25 ? 3.2 : 4.4;
+  const prop = { presse: `<g transform="translate(238 150) rotate(12)"><rect width="26" height="46" rx="5" fill="#15172a"/><rect x="3" y="5" width="20" height="34" rx="2" fill="#bfe3ff"/><circle cx="13" cy="22" r="7" fill="none" stroke="#15172a" stroke-width="2"/><path d="M13 18v4l3 2" stroke="#15172a" stroke-width="2" fill="none"/></g><ellipse cx="246" cy="192" rx="15" ry="11" fill="${skin}"/>`,
+    bavard: `<path d="M236 160h34v18a17 17 0 0 1-34 0z" fill="#fff"/><path d="M270 164c12 0 12 16-2 16" fill="none" stroke="#fff" stroke-width="5"/><path d="M246 152c-4-6 4-8 0-14M258 152c-4-6 4-8 0-14" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/><ellipse cx="240" cy="188" rx="13" ry="11" fill="${skin}"/>`,
+    mefiant: `<path d="M112 196c30-18 96-20 132-2l-6 20c-34-10-84-10-118 4z" fill="${top}"/><path d="M112 196c30-18 96-20 132-2" fill="none" stroke="#0002" stroke-width="5"/><ellipse cx="238" cy="200" rx="14" ry="10" fill="${skin}"/><ellipse cx="126" cy="204" rx="13" ry="9" fill="${skin}"/>`,
+    analytique: `<g transform="translate(226 146) rotate(8)"><rect width="46" height="58" rx="3" fill="#fff"/><path d="M8 14h30M8 24h30M8 34h22" stroke="#1d3fa3" stroke-width="3"/><path d="M8 48l8-6 8 3 12-9" stroke="#ff6a2b" stroke-width="3" fill="none"/></g><ellipse cx="234" cy="200" rx="14" ry="10" fill="${skin}"/>` }[g.c];
+  return `${hairBack ? `<path d="${hairBack}" fill="${hair}"/>` : ""}<path d="M92 226c2-46 34-62 88-62s86 16 88 62z" fill="${top}"/><path d="M180 164c54 0 86 16 88 62h-58c4-30-8-50-30-62z" fill="#0001"/>
+  <path d="M162 138h36v28c-8 12-28 12-36 0z" fill="${sh}"/><ellipse cx="136" cy="104" rx="8" ry="12" fill="${sh}"/><ellipse cx="224" cy="104" rx="8" ry="12" fill="${sh}"/>
+  <path d="M137 92c0-46 86-46 86 0 0 40-16 62-43 62s-43-22-43-62z" fill="${skin}"/><path d="${hairTop}" fill="${hair}"/>
+  ${!g.f && st === 2 ? `<path d="M139 112c4 40 24 46 41 46s37-6 41-46c-8 14-20 16-41 16s-33-2-41-16z" fill="${hair}"/>` : ""}
+  <ellipse cx="163" cy="104" rx="${ey}" ry="${ey + .8}" fill="#1a1420"/><ellipse cx="197" cy="104" rx="${ey}" ry="${ey + .8}" fill="#1a1420"/>
+  <path d="M152 ${91 + br * -.5}L172 ${91 + br}M188 ${91 + br}L208 ${91 + br * -.5}" stroke="${old ? "#8a8a94" : hair}" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M180 106c-3 8-6 12 1 13" stroke="${sh}" stroke-width="3" fill="none" stroke-linecap="round"/>
+  ${m > .8 ? `<path d="M164 128c8 16 24 16 32 0z" fill="#7a1f2b"/><path d="M167 129h26l-2 4h-22z" fill="#fff"/>` : `<path d="M166 ${132 - m * 3}Q180 ${132 + m * 15} 194 ${132 - m * 3}" stroke="#8e2f36" stroke-width="4" fill="none" stroke-linecap="round"/>`}
+  ${g.c === "analytique" ? `<g fill="#fff3" stroke="#15172a" stroke-width="3"><circle cx="163" cy="104" r="12"/><circle cx="197" cy="104" r="12"/><path d="M175 103h10"/></g>` : ""}${prop}`;
+}
+function scene(g) {
+  const v = obj(g.o).side === "v";
+  const bg = v ? `<rect width="360" height="222" fill="#5877d6"/><path d="M0 0h360v222H0z" fill="url(#pp)"/><rect x="22" y="18" width="76" height="98" fill="#fff"/><rect x="28" y="24" width="64" height="86" fill="#ffd9a0"/><circle cx="74" cy="78" r="12" fill="#ff8b4d"/><path d="M28 92l20-14 16 10 14-8 14 10v20H28z" fill="#7a4d8c"/><path d="M60 24v86M28 62h64" stroke="#fff" stroke-width="5"/><path d="M14 12h16c2 50-6 90-18 116zM106 12H90c-2 50 6 90 18 116z" fill="#ff6a2b"/>
+    <rect x="276" y="26" width="58" height="44" fill="#122a75"/><rect x="281" y="31" width="48" height="34" fill="#f6e4c8"/><path d="M281 65l16-18 12 10 8-6 12 14z" fill="#1d3fa3"/><path d="M26 222c0-60 20-64 60-64h188c40 0 60 4 60 64z" fill="#122a75"/><path d="M40 222c0-42 14-46 46-46h188c32 0 46 4 46 46z" fill="#1a3589"/>`
+    : `<rect width="360" height="222" fill="#cfdcff"/><path d="M250 0h110v190H250z" fill="#b4c7fb"/><rect x="26" y="0" width="96" height="142" fill="#fff"/><rect x="33" y="0" width="82" height="135" fill="#8fd0ff"/><path d="M33 96l18-16 16 14 12-24 14 18 22-10v57H33z" fill="#5b7bd8"/><path d="M52 100h8v10h-8zM84 92h8v10h-8zM98 104h8v10h-8z" fill="#ffe39a"/><path d="M74 0v135M33 62h82" stroke="#fff" stroke-width="5"/><rect x="272" y="52" width="62" height="138" fill="#fff"/><rect x="280" y="60" width="46" height="54" fill="#dfe8ff"/><rect x="280" y="122" width="46" height="60" fill="#dfe8ff"/><circle cx="322" cy="126" r="4" fill="#ff6a2b"/><path d="M0 190h360v32H0z" fill="#c98952"/><path d="M0 190h360M0 206h360M60 190l-14 32M150 190l-4 32M240 190l8 32M320 190l14 32" stroke="#a96c3a" stroke-width="2"/>`;
+  return `<svg viewBox="0 0 360 222" preserveAspectRatio="xMidYMax slice" role="img" aria-label="${esc(g.name)}, ${g.trust < 30 ? "fermé" : g.trust < 60 ? "réservé" : "détendu"}"><defs><pattern id="pp" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M12 4l4 8-4 8-4-8z" fill="#ffffff14"/></pattern></defs>${bg}${person(g, g.trust)}</svg>`;
+}
+const HERO = `<svg viewBox="0 0 400 236" role="img" aria-label="Une façade avec un panneau À vendre et une plaque Face au client"><rect width="400" height="236" fill="#f2b79b"/><path d="M0 0h400v18H0z" fill="#d98e70"/><path d="M0 18h400v5H0z" fill="#b96f55"/>
+<g id="w"><rect x="20" y="40" width="70" height="92" fill="#fff4e6"/><rect x="27" y="47" width="56" height="85" fill="#24336f"/><path d="M27 47h56v30L27 104z" fill="#3c51a0"/><path d="M55 47v85M27 88h56" stroke="#fff4e6" stroke-width="5"/><path d="M0 42h18v90H0zM92 42h22v90H92z" fill="#1d3fa3"/><path d="M95 52h16M95 62h16M95 72h16M95 82h16M95 92h16M95 102h16M95 112h16M95 122h16" stroke="#122a75" stroke-width="3"/></g>
+<path d="M8 134h104v6H8z" fill="#122a75"/><path d="M12 112v24M24 112v24M36 112v24M48 112v24M60 112v24M72 112v24M84 112v24M96 112v24M108 112v24M8 112h104" stroke="#122a75" stroke-width="3"/>
+<g transform="rotate(-4 60 170)"><rect x="14" y="146" width="96" height="46" fill="#ff6a2b"/><rect x="14" y="146" width="96" height="46" fill="none" stroke="#1c0d04" stroke-width="3"/><text x="62" y="178" text-anchor="middle" font-family="BC,Arial Narrow,sans-serif" font-weight="700" font-size="26" fill="#1c0d04">À VENDRE</text></g>
+<path d="M292 236V84c0-40 88-40 88 0v152z" fill="#fff4e6"/><path d="M301 236V88c0-31 70-31 70 0v148z" fill="#122a75"/><path d="M301 88c0-31 70-31 70 0v4h-70z" fill="#ffd9a0"/><path d="M336 64v28M314 70l10 22M358 70l-10 22" stroke="#122a75" stroke-width="4"/><path d="M336 96v140" stroke="#0b1b50" stroke-width="3"/><path d="M308 104h21v50h-21zM343 104h21v50h-21zM308 164h21v60h-21zM343 164h21v60h-21z" fill="#1d3fa3"/><circle cx="330" cy="170" r="4.500" fill="#ffd23e"/><circle cx="278" cy="160" r="9" fill="#fff4e6"/><circle cx="278" cy="160" r="4.500" fill="#ff6a2b"/>
+<rect x="124" y="54" width="154" height="92" rx="9" fill="#0b1b50" opacity=".28" transform="translate(5 6)"/><rect x="124" y="54" width="154" height="92" rx="9" fill="#1d3fa3"/><rect x="130" y="60" width="142" height="80" rx="5" fill="none" stroke="#fff" stroke-width="3"/><circle cx="138" cy="68" r="2.500" fill="#fff"/><circle cx="264" cy="68" r="2.500" fill="#fff"/><path d="M124 63a9 9 0 0 1 9-9h136z" fill="#fff" opacity=".12"/><text x="201" y="97" text-anchor="middle" font-family="BC,Arial Narrow,sans-serif" font-weight="700" font-size="35" fill="#fff">Face au</text><text x="201" y="130" text-anchor="middle" font-family="BC,Arial Narrow,sans-serif" font-weight="700" font-size="35" fill="#fff">client</text>
+<path d="M0 228h400v8H0z" fill="#8a8fa8"/></svg>`;
+
+/* ---- écrans ---- */
+const seg = (k, list) => `<div class="seg">${list.map(([v, t]) => `<button type="button" data-k="${k}" data-v="${v}" aria-pressed="${S[k] === v}">${t}</button>`).join("")}</div>`;
+function home() {
+  const list = D.objections.filter(o => S.side === "m" || o.side === S.side), w = E.weakest(S.skill);
+  if (S.obj && !list.some(o => o.id === S.obj)) S.obj = "";
+  app.innerHTML = `<div class="hero"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden">Face au client</h1>${HERO}</div><div class="pad">
+  ${S.cur && !S.cur.over ? `<button class="sec" data-go="game" style="margin-bottom:16px">Reprendre avec ${esc(S.cur.name)}</button>` : ""}
+  <fieldset><legend>Qui as-tu en face ?</legend>${seg("side", [["v", "Vendeur"], ["a", "Acheteur"], ["m", "Surprise"]])}</fieldset>
+  <fieldset><legend>Son humeur</legend>${seg("level", Object.entries(E.LEVELS).map(([k, l]) => [k, l.t]))}<p class="hint">${fr(E.LEVELS[S.level].d)}</p></fieldset>
+  <label class="lab" for="obj">Objection</label><select id="obj"><option value="">Au hasard</option>${list.map(o => `<option value="${o.id}"${o.id === S.obj ? " selected" : ""}>${fr(o.t)}</option>`).join("")}</select>
+  <label class="tog" for="voice" style="margin-top:12px"><input type="checkbox" id="voice"${S.voice ? " checked" : ""}><span>Répondre à voix haute avant de voir les choix</span></label>
+  <button class="main" id="start">Sonner à la porte</button>
+  <div class="row" style="margin-top:10px"><button class="sec" data-go="stats">Mes réflexes</button><button class="sec" data-go="cards">Fiches</button></div>
+  <p class="hint" style="margin-top:14px">${w ? "À travailler en ce moment : " + fr(D.skills[w][0].toLowerCase()) + ". Le jeu t'enverra plus souvent ce cas.".replace(/'/, "\u2019") : "156 situations possibles : 13 objections, 39 raisons cachées, 4 caractères."}</p><p class="hint" id="off"></p></div>`;
+  offline();
+}
+function start(force) {
+  S.cur = E.newGame({ side: S.side, level: S.level, obj: S.obj, skill: S.skill, recent: S.games.slice(-6).map(x => [x.o, x.r]), ...force }, Math.random);
+  S.shown = !S.voice; go("game");
+}
+function game() {
+  const g = S.cur; if (!g) return go("home"); if (g.over) return go("end");
+  const l = g.log[g.log.length - 1], c = D.chars[g.c];
+  app.innerHTML = `<div class="scene"><div class="top"><div><b>${esc(g.name)}, ${g.age} ans</b><span>${fr(g.what)}${g.level === "ouvert" ? " · " + (g.f ? c.tf : c.t).toLowerCase() : ""}</span></div><button data-go="home" aria-label="Quitter la partie">×</button></div>${scene(g)}</div>
+  <div class="gauge"><span>Confiance</span><i role="meter" aria-label="Confiance" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${g.trust}"><b style="width:${l ? g.trust - l.d : g.trust}%"></b><u></u></i><span>Échange ${g.n + 1}/${E.MAX}</span></div>
+  <div class="pad" style="padding-top:0">${l && g.level !== "coriace" ? `<p class="fb ${l.d >= 0 ? "ok" : "ko"}">${D.reflex[l.x]} : ${l.d > 0 ? "+" : l.d < 0 ? "\u2212" : ""}${Math.abs(l.d)} de confiance</p>` : ""}
+  <p class="bub" aria-live="polite">${fr("« " + g.say + " »")}</p><div id="zone"></div></div>`;
+  requestAnimationFrame(() => requestAnimationFrame(() => { const b = $(".gauge i b"); if (b) b.style.width = g.trust + "%"; }));
+  if (S.shown) opts(); else {
+    let t = 20; $("#zone").innerHTML = `<div class="wait"><p>Réponds à voix haute, comme en rendez-vous.</p><b id="sec">20</b></div><button class="main" id="said">J\u2019ai répondu</button>`;
+    tick = setInterval(() => { t--; if ($("#sec")) $("#sec").textContent = t; if (t <= 0) reveal(); }, 1000);
+  }
+}
+function reveal() { clearInterval(tick); S.shown = true; save(); opts(); }
+function opts() { lock = Date.now() + 350; $("#zone").innerHTML = `${S.voice ? `<p class="hint" style="margin:0 0 8px">Choisis la réponse la plus proche de la tienne.</p>` : ""}<div class="opts">${S.cur.opts.map((o, i) => `<button data-i="${i}">${fr(o.t)}</button>`).join("")}</div>`; }
+function answer(i) {
+  const g = S.cur; if (!g || g.over || Date.now() < lock) return;
+  E.play(g, i, Math.random);
+  const l = g.log[g.log.length - 1]; S.turns++;
+  if (l.sk) { const s = S.skill[l.sk[0]] || [0, 0]; s[0] += l.sk[1]; s[1]++; if (s[1] > 24) { s[0] *= .5; s[1] *= .5; } S.skill[l.sk[0]] = s; }
+  if (!l.ok) S.bad[l.k] = (S.bad[l.k] || 0) + 1;
+  if (g.over) { S.games.push({ o: g.o, r: g.r, c: g.c, l: g.level, w: g.over, t: g.trust, at: Date.now() }); S.games = S.games.slice(-300); }
+  S.shown = !S.voice; go(g.over ? "end" : "game");
+}
+function end() {
+  const g = S.cur; if (!g) return go("home");
+  const o = obj(g.o), d = E.debrief(g), c = D.chars[g.c];
+  app.innerHTML = `<div class="res"><h1>${g.over === "win" ? fr(o.goal) : g.over === "half" ? "Pas encore, mais la porte reste ouverte" : g.left ? "Le client a mis fin à l\u2019échange" : "Pas cette fois"}</h1>
+  ${g.over === "half" ? `<p>Tu obtiens : ${fr(o.half.toLowerCase())}.</p>` : ""}<p class="q">${fr("« " + g.say + " »")}</p><p>${esc(g.name)} · confiance finale ${g.trust} sur 100${g.over !== "win" ? ", il en fallait " + E.WIN + " au moment de conclure" : ""}</p></div><div class="pad" style="padding-top:0">
+  <div class="blk"><h2>${g.precise ? "Ce qui bloquait" : "La raison cachée"}</h2><p>${fr(o.r[g.r].n)}.</p><p class="hint">Caractère ${(g.f ? c.tf : c.t).toLowerCase()} : ${fr(c.d[0].toLowerCase() + c.d.slice(1))}</p></div>
+  ${d.miss ? `<div class="blk"><h2>L\u2019occasion manquée</h2><p class="hint">Il disait : ${fr("« " + d.miss.say + " »")}</p><p>Tu as répondu : ${fr("« " + d.miss.t + " »")}</p><p>${fr(D.why[d.miss.k])}</p><p class="better"><b style="font-weight:600">Mieux :</b> ${fr("« " + d.miss.best + " »")}</p></div>` : `<div class="blk"><h2>Aucune occasion manquée</h2><p>Tu as pris la bonne direction à chaque échange.</p></div>`}
+  ${d.good ? `<div class="blk"><h2>Ton meilleur moment</h2><p>${fr("« " + d.good.t + " »")}</p><p class="hint">${fr(D.why[d.good.k])}</p></div>` : ""}
+  <details><summary>Revoir tout l\u2019échange</summary><ol class="log">${g.log.map(l => `<li><em>${fr("« " + l.say + " »")}</em>${fr(l.t)}<em class="${l.d >= 0 ? "ok" : "ko"}">${D.reflex[l.x]}, ${l.d > 0 ? "+" : l.d < 0 ? "\u2212" : ""}${Math.abs(l.d)}. ${fr(D.why[l.k])}</em></li>`).join("")}</ol></details>
+  <div class="acts"><button class="main" id="start">Client suivant</button><div class="row"><button class="sec" id="again">Rejouer ce client</button><button class="sec" data-go="stats">Mes réflexes</button></div><button class="sec" data-go="home">Accueil</button></div></div>`;
+}
+const head = (t, p) => `<div class="head"><button data-go="home">‹ Accueil</button><h1>${t}</h1><p>${p}</p></div>`;
+function stats() {
+  const n = S.games.length, w = S.games.filter(x => x.w === "win").length, bad = Object.entries(S.bad).filter(x => D.why[x[0]]).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  app.innerHTML = head("Mes réflexes", n ? `${n} client${n > 1 ? "s" : ""} rencontré${n > 1 ? "s" : ""}, ${w} convaincu${w > 1 ? "s" : ""}.` : "Joue une première partie pour voir tes réflexes.") + `<div class="pad" style="padding-top:6px">
+  ${Object.entries(D.skills).map(([k, s]) => { const v = S.skill[k], p = v && v[1] ? Math.round(100 * v[0] / v[1]) : null; return `<div class="sk"><div><span>${fr(s[0])}</span><span>${p === null ? "Pas encore vu" : p + "\u00a0%"}</span></div><i><b style="width:${p || 0}%"></b></i><p class="hint">${fr(s[1])}</p></div>`; }).join("")}
+  ${bad.length ? `<div class="blk" style="border-top:1px solid var(--line)"><h2>Ce qui revient le plus</h2>${bad.map(([k, c]) => `<p><b style="font-weight:600">${c} fois.</b> ${fr(D.why[k])}</p>`).join("")}</div>` : ""}
+  ${n ? `<div class="blk"><h2>Par objection</h2>${D.objections.map(o => { const l = S.games.filter(x => x.o === o.id); return l.length ? `<p style="display:flex;justify-content:space-between;gap:12px"><span>${fr(o.t)}</span><span>${l.filter(x => x.w === "win").length} sur ${l.length}</span></p>` : ""; }).join("")}</div>
+  <div class="acts" id="rz"><button class="sec" id="reset">Effacer mes scores</button></div>` : ""}</div>`;
+}
+function cards() {
+  app.innerHTML = head("Fiches", "La question à poser, puis la réponse selon la vraie raison. À adapter à ton secteur et aux règles de ton réseau.") + `<div class="pad" style="padding-top:4px">${D.objections.map(o => `<details><summary>${fr(o.t)} <span class="hint">${o.side === "v" ? "vendeur" : "acheteur"}</span></summary><div class="fi"><p class="better">${fr("« " + o.q + " »")}</p>${o.r.map(r => `<h3>${fr(r.n)}</h3><p><b>Simple :</b> ${fr(gen(r.arg))}</p><p><b>Avec une preuve :</b> ${fr(gen(r.pro))}</p>`).join("")}</div></details>`).join("")}</div>`;
+}
+const gen = s => s;
+const V = { home, game, end, stats, cards };
+function go(v) { clearInterval(tick); S.view = v; save(); V[v](); scrollTo(0, 0); }
+function offline() { try { const c = navigator.serviceWorker && navigator.serviceWorker.controller; if (c && $("#off")) $("#off").textContent = "Prêt à jouer sans connexion."; } catch (e) {} }
+
+app.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.k) { S[b.dataset.k] = b.dataset.v; save(); const y = scrollY; home(); scrollTo(0, y); const n = app.querySelector(`[data-k="${b.dataset.k}"][data-v="${b.dataset.v}"]`); if (n) n.focus({ preventScroll: true }); }
+  else if (b.dataset.go) go(b.dataset.go);
+  else if (b.dataset.i) answer(+b.dataset.i);
+  else if (b.id === "start") start();
+  else if (b.id === "again") { const g = S.cur; start({ force: [g.o, g.r, g.c], level: g.level, precise: g.precise }); }
+  else if (b.id === "said") reveal();
+  else if (b.id === "reset") $("#rz").innerHTML = `<p>Effacer tous tes scores ? C\u2019est définitif.</p><div class="row"><button class="sec" data-go="stats">Garder</button><button class="main" id="wipe">Effacer</button></div>`;
+  else if (b.id === "wipe") { S.skill = {}; S.bad = {}; S.games = []; S.turns = 0; go("stats"); }
+});
+app.addEventListener("change", e => { if (e.target.id === "obj") S.obj = e.target.value; if (e.target.id === "voice") S.voice = e.target.checked; save(); });
+const boot = d => { let o = null; try { o = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} load(d && d.games ? d : o); if (S.shown === undefined) S.shown = !S.voice; go(V[S.view] ? S.view : "home"); };
+const h = window.claude && window.claude.hot;
+if (h && h.snapshot) h.snapshot(() => S);
+if (h && h.ready) h.ready(boot); else boot(h && h.data);
+if (document.querySelector("link[rel=manifest]") && "serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready).then(() => setTimeout(offline, 600)).catch(() => {}); navigator.serviceWorker.addEventListener("controllerchange", offline); }
+}
+</script></body></html>
