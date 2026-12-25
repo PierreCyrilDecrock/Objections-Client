@@ -68,3 +68,16 @@ test('le bilan s’accorde avec une cliente', async ({ page }) => {
   await expect(page.locator('body')).toContainText('Caractère pressé :')
   await expect(page.locator('body')).toContainText('Elle disait :')
 })
+
+test('un client raté revient quelques parties plus tard', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(() => {
+    const who = { o: 'cher', r: 1, c: 'bavard', f: 1, name: 'Mme Roux', age: 50, look: 3, what: 'visite une maison', due: 4, miss: 1 }
+    localStorage.setItem('face-au-client.v1', JSON.stringify({ side: 'a', count: 4, redo: [who] }))
+  })
+  await page.reload()
+  await expect(page.locator('body')).toContainText('1 client pas encore convaincu va revenir')
+  await page.click('#start')
+  await expect(page.locator('.top')).toContainText('Mme Roux, 50 ans')
+  await expect(page.locator('body')).toContainText('Elle te redonne une chance')
+})

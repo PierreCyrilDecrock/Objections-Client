@@ -20,6 +20,28 @@ const ENGINE = (() => {
   /* Petite phrase d'introduction, jamais deux fois la même dans une partie */
   const intro = (g, r) => { const l = D.chars[g.c].say.filter(x => !g.used.includes(x)), x = l.length ? pick(l, r) : ""; g.used.push(x); return x; };
 
+  /* Toutes les façons de dire un texte : l'original, puis les variantes de D.more */
+  const FIELD = { q: 0, arg: 1, pro: 2 };
+  const ways = (ob, k, i) => { const m = D.more[ob.id] || {};
+    return i === undefined ? [ob[k], ...(m[k] || [])] : [ob.r[i][k], ...(m.r && m.r[i] && k in FIELD ? [m.r[i][FIELD[k]]] : [])]; };
+  const waysDoubt = (s, i, k) => [D.pool.doute[s][i][k], D.more.doute[s][i][k === "ras" ? 0 : 1]];
+
+  /* Clients ratés : ils reviennent BACK parties plus tard, jusqu'à être convaincus. n = nombre de parties jouées */
+  const BACK = 3, QUEUE = 12;
+  const same = (x, g) => x.o === g.o && x.r === g.r && x.c === g.c;
+  function review(list, g, n, again) {
+    const old = list.find(x => same(x, g)), rest = list.filter(x => !same(x, g));
+    if (g.over === "win") return again ? list : rest;
+    const { o, r, c, f, name, age, look, what } = g;
+    return [...rest, { o, r, c, f, name, age, look, what, due: n + BACK, miss: (old ? old.miss : 0) + 1 }].slice(-QUEUE);
+  }
+  /* Le client qui doit revenir maintenant, s'il correspond au choix de l'accueil. Jamais deux de suite. */
+  function comeback(list, opt, n, last) {
+    if (last) return null;
+    return list.filter(x => { const o = D.objections.find(y => y.id === x.o);
+      return o && o.r[x.r] && x.due <= n && (opt.obj ? x.o === opt.obj : !["v", "a"].includes(opt.side) || o.side === opt.side); }).sort((a, b) => a.due - b.due)[0] || null;
+  }
+
   /* Compétence la moins maîtrisée, dès qu'il y a assez d'essais */
   function weakest(skill) {
     let w = null, m = 0.75;
@@ -51,7 +73,7 @@ const ENGINE = (() => {
     if (!precise && c !== "presse") events.push("repli");
     const event = opt.event !== undefined ? opt.event : events.length && r() < L.event ? pick(events, r) : null;
     const g = {
-      event, two: null, retry: false,
+      event, two: null, retry: false, back: false, seen: opt.seen || [],
       o, r: i, c, f, level: LEVELS[opt.level] ? opt.level : "ouvert", precise,
       name: pick(D.people[f ? "f" : "m"], r), age: a[0] + Math.floor(r() * (a[1] - a[0] + 1)), look: Math.floor(r() * 1e6),
       what: re.b || (ob.side === "v" ? pick(["vend un appartement", "vend une maison"], r) : pick(["visite un appartement", "visite une maison"], r)),
@@ -59,6 +81,7 @@ const ENGINE = (() => {
       phase: precise ? "raison" : "vague", end: weak === "conclure" ? "signal" : weak === "rassurer" ? "doute" : r() < 0.5 ? "doute" : "signal",
       doubt: Math.floor(r() * 4), warm: false, reform: false, asked: false, slip: 0, n: 0, used: [], log: [], over: null, opts: []
     };
+    if (opt.who) { for (const k of ["f", "name", "age", "look", "what"]) g[k] = opt.who[k]; g.back = true; }
     g.say = gen(join(pick(D.chars[c].open[ob.side], r), precise ? re.p : pick(ob.open, r)), g);
     g.opts = options(g, r);
     return g;
@@ -122,9 +145,12 @@ const ENGINE = (() => {
   }
 
   function options(g, r) {
-    const [o, re] = now(g), P = g.phase, s = o.side, pl = D.pool, out = [];
+    const [o, re] = now(g), P = g.phase, s = o.side, W = k => ways(o, k, o.r.indexOf(re)), pl = D.pool, out = [];
     const free = a => { const l = a.filter(x => !g.used.includes(gen(Array.isArray(x) ? x[0] : x, g))); return l.length ? pick(l, r) : null; };
-    const fresh = (x, t) => { if (!g.used.includes(gen(t, g))) add(x, t); };
+    /* Une formulation pas encore vue si possible, sinon la plus ancienne */
+    const vary = l => { const t = l.map(x => gen(x, g)), left = t.filter(x => !g.used.includes(x)), c = left.length ? left : t, neuf = c.filter(x => !g.seen.includes(x));
+      return neuf.length ? pick(neuf, r) : c.reduce((a, b) => g.seen.lastIndexOf(b) < g.seen.lastIndexOf(a) ? b : a); };
+    const fresh = (x, l) => { if (!l.some(t => g.used.includes(gen(t, g)))) add(x, vary(l)); };
     const add = (x, t) => { if (t && !out.some(y => y.t === t)) out.push({ x, t, re: null }); };
     const addCed = own => { const c = own && !g.used.includes(gen(o.ced[0], g)) ? o.ced : free(pl.ced[s]); if (c) out.push({ x: "ceder", t: c[0], re: c[1] }); };
     const fill = keys => { for (const k of keys) { if (out.length >= 4) break;
@@ -133,39 +159,39 @@ const ENGINE = (() => {
       else if (k === "conclure") add(k, P === "vague" ? free([o.con]) || free(pl.con[s]) : free(pl.con[s]) || free([o.con]));
       else if (k === "rassurer") add(k, P === "vague" ? free([o.ras]) || free(pl.ras[s]) : free(pl.ras[s]) || free([o.ras]));
       else if (k === "prouver") add(k, free([o.pro]));
-      else if (k === "argumenter" || k === "hors") add(k, free([o.arg]));
+      else if (k === "argumenter" || k === "hors") add(k, free(ways(o, "arg")));
       else if (k === "survend") add("argumenter", free(pl.survend[s]));
       else if (k === "over") add("creuser", free(pl.over));
       else if (k === "reste") add("creuser", free(pl.reste));
     } };
     if (P === "vague") {
-      add("creuser", o.q);
-      if (!g.warm) add("reformuler", o.ref);
+      add("creuser", vary(ways(o, "q")));
+      if (!g.warm) add("reformuler", vary(ways(o, "ref")));
       if (r() < 0.6) add("fermee", free(pl.ferme[s]));
       fill(shuffle(["argumenter", "argumenter", "rassurer", "prouver", "conclure", "ceder", "pression"], r));
     } else if (P === "indice") {
-      add("creuser", re.q);
+      add("creuser", vary(W("q")));
       if (!g.warm && r() < 0.6) add("reformuler", free(pl.ref1));
       if (r() < 0.4) add("accueillir", free(pl.accueil));
       if (r() < 0.6) add("fermee", free(pl.ferme[s]));
       fill(shuffle(["argumenter", "rassurer", "prouver", "conclure", "ceder", "pression"], r));
     } else if (P === "repli") {
       add("accueillir", free(pl.accueil));
-      fresh("creuser", re.q);
+      fresh("creuser", W("q"));
       fill(shuffle(["argumenter", "rassurer", "prouver", "conclure", "ceder", "pression"], r));
     } else if (P === "raison") {
       if (!g.reform) add("reformuler", re.ref);
       const soft = g.c === "analytique" || g.c === "mefiant";
-      add(soft ? "prouver" : "argumenter", soft ? re.pro : re.arg);
-      fresh(soft ? "argumenter" : "prouver", soft ? re.arg : re.pro);
+      add(soft ? "prouver" : "argumenter", vary(W(soft ? "pro" : "arg")));
+      fresh(soft ? "argumenter" : "prouver", W(soft ? "arg" : "pro"));
       fill(shuffle(["over", "over", "hors", "conclure", "rassurer", "ceder", "pression"], r));
     } else if (P === "doute") {
-      const d = pl.doute[s][g.doubt];
-      if (g.c === "analytique" || g.c === "mefiant") { add("prouver", d.pro); fresh("rassurer", d.ras); }
-      else { add("rassurer", d.ras); fresh("prouver", d.pro); }
+      const d = k => waysDoubt(s, g.doubt, k);
+      if (g.c === "analytique" || g.c === "mefiant") { add("prouver", vary(d("pro"))); fresh("rassurer", d("ras")); }
+      else { add("rassurer", vary(d("ras"))); fresh("prouver", d("pro")); }
       fill(shuffle(["conclure", "conclure", "survend", "reste", "ceder", "pression"], r));
     } else {
-      add("conclure", o.fin);
+      add("conclure", vary(ways(o, "fin")));
       fill(shuffle(["survend", "survend", "rassurer", "reste", "ceder", "pression"], r));
     }
     fill(["pression", "rassurer", "ceder", "over", "survend"]);
@@ -224,6 +250,6 @@ const ENGINE = (() => {
     const miss = g.log.filter(x => x.gap >= 4).sort((a, b) => b.gap - a.gap)[0] || null;
     return { good, miss };
   }
-  return { gen, newGame, play, options, judge, value, debrief, weakest, LEVELS, MAX, WIN, HALF };
+  return { gen, ways, review, comeback, BACK, newGame, play, options, judge, value, debrief, weakest, LEVELS, MAX, WIN, HALF };
 })();
 if (typeof module !== "undefined") module.exports = ENGINE;
