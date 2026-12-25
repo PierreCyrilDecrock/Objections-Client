@@ -52,20 +52,15 @@ nav [aria-current]{color:var(--link);font-weight:600;border-color:var(--or)}
 </style></head><body>
 <main id="app"></main>
 <nav aria-label="Rubriques"><div><a href="#" id="n-liste">Objections</a><a href="#methode" id="n-methode">Méthode</a></div></nav>
-<script src="data.js"></script><script src="guide.js"></script>
+<script src="guide.js"></script>
 <script>
 {
-const $ = s => document.querySelector(s), app = $("#app"), D = DATA, G = GUIDE, NOTES = "face-au-client.notes.v1";
-/* Dans les fiches, « le client » est au masculin générique : les marques d'accord du jeu disparaissent. */
-const gen = s => String(s).replace(/\(([Ii]l)\)/g, "$1").replace(/\(e\)/g, "");
+const $ = s => document.querySelector(s), app = $("#app"), G = GUIDE, NOTES = "face-au-client.notes.v1";
 const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
-const fr = s => esc(gen(s).replace(/'/g, "\u2019").replace(/\.\.\./g, "\u2026").replace(/ ([?!:;»%€])/g, "\u00a0$1").replace(/« /g, "«\u00a0").replace(/(\d) (\d{3})/g, "$1\u00a0$2"));
+const fr = s => esc(String(s).replace(/'/g, "\u2019").replace(/\.\.\./g, "\u2026").replace(/ ([?!:;»%€])/g, "\u00a0$1").replace(/« /g, "«\u00a0").replace(/(\d) (\d{3})/g, "$1\u00a0$2"));
 const quote = s => fr("« " + s + " »");
-const plain = s => gen(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ");
-const ALL = [
-  ...D.objections.map(o => ({ ...G.plus[o.id], id: o.id, side: o.side, t: o.t, dit: o.open, q: o.q, ref: o.ref, non: o.ced, fin: o.fin, r: o.r.map(r => [r.n, r.h, r.v, r.q, r.arg, r.pro]) })),
-  ...G.fiches
-];
+const plain = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ");
+const ALL = G.fiches;
 /* Le titre et les phrases du client comptent plus que le reste de la fiche. */
 for (const o of ALL) { o.top = " " + plain([o.t, o.dit, o.clair, o.mots || ""].flat().join(" ")); o.all = o.top + " " + plain([o.sens, o.r.flat()].flat().join(" ")); }
 let notes = {}, side = "v", query = "", y = 0, inside = false;
@@ -108,9 +103,9 @@ function fiche(o) {
 function methode() {
   app.innerHTML = `<div class="blue" style="padding-bottom:20px"><h1>Méthode</h1><p>Écoute, cherche la vraie raison, réponds à celle-là, puis propose la suite.</p></div><div class="pad">
   <section><h2>Les six types de réponses</h2><div class="steps">${G.reponses.map(([n, w, h, e]) => `<div><h3>${fr(n)}</h3><p><b>Quand :</b> ${fr(w)}</p><p><b>Comment :</b> ${fr(h)}</p><p class="say">${quote(e)}</p></div>`).join("")}</div></section>
-  <section><h2>S\u2019adapter à son caractère</h2><div class="steps">${G.clients.map(([k, s, a]) => `<div><h3>${fr(D.chars[k].t)}</h3><p class="soft">${fr(s)}</p><p>${fr(a)}</p></div>`).join("")}</div></section>
+  <section><h2>S\u2019adapter à son caractère</h2><div class="steps">${G.clients.map(([k, s, a]) => `<div><h3>${fr(k)}</h3><p class="soft">${fr(s)}</p><p>${fr(a)}</p></div>`).join("")}</div></section>
   <section><h2>Ce qui fait perdre un client</h2><div class="steps">${G.pieges.map(([n, w]) => `<div><h3>${fr(n)}</h3><p>${fr(w)}</p></div>`).join("")}</div></section>
-  <section style="border:0"><p class="soft">Les règles de droit ont été vérifiées en décembre 2026. En cas de doute, demande au service juridique de ton réseau ou au notaire.</p><p class="soft" id="off" style="margin-top:10px"></p><p id="jeu" style="margin-top:10px"><a href="jeu.html">Ouvrir l\u2019ancien jeu d\u2019entraînement</a></p></section></div>`;
+  <section style="border:0"><p class="soft">Les règles de droit ont été vérifiées en décembre 2026. En cas de doute, demande au service juridique de ton réseau ou au notaire.</p><p class="soft" id="off" style="margin-top:10px"></p></section></div>`;
   offline();
 }
 let shown = null;
