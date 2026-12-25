@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "npm run build && npx http-server dist -p 4173 -c-1",
-    "test": "node test/moteur.test.cjs",
+    "test": "node test/guide.test.cjs",
     "build": "node build.mjs",
     "test:ecran": "playwright test"
   },
